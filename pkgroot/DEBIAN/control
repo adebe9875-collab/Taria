@@ -1,0 +1,8 @@
+Package: taria
+Version: 0.3.1
+Section: utils
+Priority: optional
+Architecture: amd64
+Maintainer: Taria Developer
+Description: Taria Linux Package Manager
+ A command-line package manager for Linux.
