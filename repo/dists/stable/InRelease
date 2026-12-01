@@ -1,0 +1,43 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Architectures: amd64
+Codename: stable
+Components: main
+Date: Tue, 01 Dec 2026 10:24:54 +0000
+Description: Taria APT Repository
+Label: Taria
+Origin: Taria
+Suite: stable
+MD5Sum:
+ 33ddf641433855bb06ba4a56fdb3304b              168 Release
+ 2885c286c6f0eb07ecae5ee4970a8183              414 main/binary-amd64/Packages
+ 82c644483c4a80f86d0ccd1fbe1e0b96              319 main/binary-amd64/Packages.gz
+SHA1:
+ 6414dfbbf46e3681e5f51e2740bcf96fd8001932              168 Release
+ 3b2809c287664f54a2122d77dcc5d567b2c1990e              414 main/binary-amd64/Packages
+ fd30aa583363f63deb94c9ed4b519bf02bc519d8              319 main/binary-amd64/Packages.gz
+SHA256:
+ d1ae44eaa2c52e3e1a7893cfcf8672ed895764f0d93bc79b5738aec10613078d              168 Release
+ e6ac2cf78141c997092f458ccdaa0bce663c5b621dde911504b513525b86838c              414 main/binary-amd64/Packages
+ 825a805066b2ff154f48972e37e1182213d0f7e6873968228b0f2884f110b31e              319 main/binary-amd64/Packages.gz
+SHA512:
+ c1fb4359ee547ff72671e9c58c8608d461151771842c4f8c1b2186edfb57808cd54a6a37a856ce699f880e86cc172c2d3603093d89647d627f6821d7e97af628              168 Release
+ fe0003f5015db47c57ebb7bc5120faaf72559519e84c52f4f77864f594ae00d2d46aca99514390c92ca61ff7aebcb399e081e9e1797f363dc09028b2d998faad              414 main/binary-amd64/Packages
+ a0746205e7c7f106d0e0d18b4b9167d8343a2a6aaa6c8f66e6bfd393658fe8c530a7240f3e22910ec424f601e25b65acc28b1b89cac51aeab48d1eeee6ce7c48              319 main/binary-amd64/Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iQIzBAEBCgAdFiEEIuitIfUzcFIB+yfqVCxlZgtoSkoFAmsOoIcACgkQVCxlZgto
+Skpygw/5ARF4ahe8V5sQZnXgcQKofDGCee9v8snxD3lnFF7pcYWwNCpSGa7+ejsv
+9s7UgTaW3BBj5Ew8YLH7fWzANs1dM+cBlkUtcmURyGgRckGCqPvzmSU9aDudLFTP
+Sejchz4sbhEO3DIoOqJxT5TfiR7MP5TuOmzD2hC+YZsRWUL36zKhLOhwIGPyfGw8
+pvXTQ6lg4MXbriiKb6DISKdg6iCUioV+Zjzn08rCjfR/JoW9qGmWn46CwHafrU3j
+D1k68PP5AfojV9HiXm+YOUVJT+DtNXjHhiQRV51J6GpFAChn665ul0JRVCmwi83C
+X8CfxLjXnXpbxxWi/ygEC3vMASrb9v/R3SlrCx/LyLSWNkcu/5cGjJM2Ih12bfoB
+8iR6ORHptO143ircQCoBZQr7Bq0EIZpncNRHQOf6JDWxPf7msHWCcsQsA2A5aydV
+6Ese3NGIgKfngkMfBhwTfQtPaBf3g6Wchqy9p3hN8f+nU3OQxTsv1Eb7q13XNAY7
+3X6kAr6aRH0JT/64buAp6ZNPh97Zt8dZ4wNqVhvGaWQs8FoxKAj/QNgj1jRyK2oT
++Qfau+XTqVGiqKjCmw/Ho/VTim1lrx/meINsD8b30dFRSs3ws56q648+R1GtHkOb
+JPgX1pcV0flnkK47wkMK5pVuZd/p5wO9hNrbyyHyLrTVFiNyJFo=
+=HIJP
+-----END PGP SIGNATURE-----
