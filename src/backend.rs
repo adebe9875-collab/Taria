@@ -8,6 +8,7 @@ pub enum Manager {
     Apt,
     Snap,
     Pacman,
+    Dnf,
 }
 
 impl Manager {
@@ -16,6 +17,7 @@ impl Manager {
             Self::Apt => "APT / DPKG",
             Self::Snap => "Snap",
             Self::Pacman => "Pacman",
+            Self::Dnf => "DNF / RPM",
         }
     }
 
@@ -24,6 +26,7 @@ impl Manager {
             Self::Apt => "apt-cache",
             Self::Snap => "snap",
             Self::Pacman => "pacman",
+            Self::Dnf => "dnf",
         }
     }
 }
@@ -47,27 +50,39 @@ fn output(program: &str, args: &[&str]) -> Result<Output> {
 }
 
 fn run_privileged(program: &str, args: &[String]) -> Result<()> {
-    ensure_root()?;
-    println!("→ {program} {}", args.join(" "));
-    let status = Command::new(program)
-        .args(args)
-        .status()
-        .with_context(|| format!("could not start {program}"))?;
-    if !status.success() {
-        bail!("{program} exited with status {status}");
-    }
-    Ok(())
-}
-
-fn ensure_root() -> Result<()> {
-    // Taria deliberately does not silently elevate itself. The caller must use sudo.
     #[cfg(target_os = "linux")]
     let is_root = unsafe { libc::geteuid() == 0 };
     #[cfg(not(target_os = "linux"))]
     let is_root = false;
 
-    if !is_root {
-        bail!("this operation needs administrator permissions; run it as 'sudo taria ...'");
+    if is_root {
+        println!("→ {program} {}", args.join(" "));
+        let status = Command::new(program)
+            .args(args)
+            .status()
+            .with_context(|| format!("could not start {program}"))?;
+        if !status.success() {
+            bail!("{program} exited with status {status}");
+        }
+        return Ok(());
+    }
+
+    let tool = if executable_exists("doas") {
+        "doas"
+    } else if executable_exists("sudo") {
+        "sudo"
+    } else {
+        bail!("administrator permissions are required; install sudo or doas");
+    };
+
+    println!("→ {tool} {program} {}", args.join(" "));
+    let status = Command::new(tool)
+        .arg(program)
+        .args(args)
+        .status()
+        .with_context(|| format!("could not start {tool} {program}"))?;
+    if !status.success() {
+        bail!("{tool} {program} failed with status {status}");
     }
     Ok(())
 }
@@ -86,6 +101,7 @@ pub fn search(manager: Manager, query: &str) -> Result<usize> {
         Manager::Apt => apt_search(query)?,
         Manager::Snap => snap_search(query)?,
         Manager::Pacman => pacman_search(query)?,
+        Manager::Dnf => dnf_search(query)?,
     };
 
     println!("{} results:", manager.label());
@@ -125,6 +141,12 @@ fn pacman_search(query: &str) -> Result<String> {
     Ok(String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
+fn dnf_search(query: &str) -> Result<String> {
+    let out = output("dnf", &["search", query])?;
+    ensure_success("dnf search", &out)?;
+    Ok(String::from_utf8_lossy(&out.stdout).into_owned())
+}
+
 fn ensure_success(label: &str, out: &Output) -> Result<()> {
     if !out.status.success() {
         let stderr = String::from_utf8_lossy(&out.stderr);
@@ -138,6 +160,8 @@ pub fn show_info(source: Source, package: &str) -> Result<()> {
         Source::Apt => print_output(output("apt-cache", &["show", package])?, "apt-cache show")?,
         Source::Snap => print_output(output("snap", &["info", package])?, "snap info")?,
         Source::Pacman => print_output(output("pacman", &["-Si", package])?, "pacman -Si")?,
+        Source::Dnf => print_output(output("dnf", &["info", package])?, "dnf info")?,
+        Source::Dpkg => bail!("DPKG information is available for local .deb files; use dpkg-deb -I <file.deb>."),
         Source::Github => {
             crate::github::search_repositories(package)?;
         }
@@ -192,6 +216,14 @@ pub fn list_installed(source: Source) -> Result<()> {
         ran = true;
     }
 
+    if matches!(source, Source::All | Source::Dnf) && available(Manager::Dnf) {
+        let out = output("rpm", &["-qa", "--qf", "%{NAME}\t%{VERSION}-%{RELEASE}\n"])?;
+        ensure_success("rpm -qa", &out)?;
+        println!("\nInstalled DNF / RPM packages:");
+        print!("{}", String::from_utf8_lossy(&out.stdout));
+        ran = true;
+    }
+
     if !ran {
         println!("No supported package manager was detected.");
     }
@@ -203,6 +235,13 @@ pub fn choose_install_manager(package: &str) -> Result<Manager> {
         .unwrap_or_default()
         .to_lowercase();
 
+    if (os.contains("id=fedora") || os.contains("id=rhel") || os.contains("id=centos") || os.contains("id=rocky") || os.contains("id=almalinux"))
+        && available(Manager::Dnf)
+        && dnf_has_package(package)
+    {
+        return Ok(Manager::Dnf);
+    }
+
     if (os.contains("id=arch") || os.contains("id=manjaro"))
         && available(Manager::Pacman)
         && pacman_has_package(package)
@@ -210,6 +249,9 @@ pub fn choose_install_manager(package: &str) -> Result<Manager> {
         return Ok(Manager::Pacman);
     }
 
+    if available(Manager::Dnf) && dnf_has_package(package) {
+        return Ok(Manager::Dnf);
+    }
     if available(Manager::Apt) && apt_has_candidate(package) {
         return Ok(Manager::Apt);
     }
@@ -247,6 +289,12 @@ pub fn detect_installed_manager(package: &str) -> Option<Manager> {
         return Some(Manager::Snap);
     }
 
+    if available(Manager::Dnf)
+        && output("rpm", &["-q", package]).map(|out| out.status.success()).unwrap_or(false)
+    {
+        return Some(Manager::Dnf);
+    }
+
     if available(Manager::Pacman)
         && output("pacman", &["-Q", package])
             .map(|out| out.status.success())
@@ -275,6 +323,12 @@ fn snap_has_package(package: &str) -> bool {
         .unwrap_or(false)
 }
 
+fn dnf_has_package(package: &str) -> bool {
+    output("dnf", &["info", package])
+        .map(|out| out.status.success())
+        .unwrap_or(false)
+}
+
 fn pacman_has_package(package: &str) -> bool {
     output("pacman", &["-Si", package])
         .map(|out| out.status.success())
@@ -288,6 +342,7 @@ pub fn install(manager: Manager, package: &str) -> Result<()> {
             &["install".into(), "-y".into(), "--".into(), package.into()],
         ),
         Manager::Snap => run_privileged("snap", &["install".into(), package.into()]),
+        Manager::Dnf => run_privileged("dnf", &["install".into(), "-y".into(), "--".into(), package.into()]),
         Manager::Pacman => run_privileged(
             "pacman",
             &[
@@ -316,6 +371,7 @@ pub fn remove(manager: Manager, package: &str, purge: bool) -> Result<()> {
                 run_privileged("snap", &["remove".into(), package.into()])
             }
         }
+        Manager::Dnf => run_privileged("dnf", &["remove".into(), "-y".into(), "--".into(), package.into()]),
         Manager::Pacman => run_privileged(
             "pacman",
             &["-Rns".into(), "--noconfirm".into(), package.into()],
@@ -324,11 +380,15 @@ pub fn remove(manager: Manager, package: &str, purge: bool) -> Result<()> {
 }
 
 pub fn refresh(source: Source) -> Result<()> {
-    ensure_root()?;
     let mut ran = false;
 
     if matches!(source, Source::All | Source::Apt) && available(Manager::Apt) {
         run_privileged("apt-get", &["update".into()])?;
+        ran = true;
+    }
+
+    if matches!(source, Source::All | Source::Dnf) && available(Manager::Dnf) {
+        run_privileged("dnf", &["makecache".into()])?;
         ran = true;
     }
 
@@ -353,7 +413,6 @@ pub fn refresh(source: Source) -> Result<()> {
 }
 
 pub fn upgrade(source: Source, full: bool) -> Result<()> {
-    ensure_root()?;
     let mut ran = false;
 
     if matches!(source, Source::All | Source::Apt) && available(Manager::Apt) {
@@ -367,6 +426,11 @@ pub fn upgrade(source: Source, full: bool) -> Result<()> {
         ran = true;
     }
 
+    if matches!(source, Source::All | Source::Dnf) && available(Manager::Dnf) {
+        run_privileged("dnf", &["upgrade".into(), "-y".into()])?;
+        ran = true;
+    }
+
     if matches!(source, Source::All | Source::Pacman) && available(Manager::Pacman) {
         run_privileged("pacman", &["-Syu".into(), "--noconfirm".into()])?;
         ran = true;
@@ -377,3 +441,14 @@ pub fn upgrade(source: Source, full: bool) -> Result<()> {
     }
     Ok(())
 }
+
+
+pub fn install_deb(path: &str) -> Result<()> {
+    let file = std::path::Path::new(path);
+    if file.extension().and_then(|ext| ext.to_str()) != Some("deb") || !file.is_file() {
+        bail!("DPKG source requires the path to an existing local .deb file");
+    }
+    run_privileged("dpkg", &["-i".into(), path.into()])
+}
+
+ main is Taria v0.3.1 via rust language v1.100.0
