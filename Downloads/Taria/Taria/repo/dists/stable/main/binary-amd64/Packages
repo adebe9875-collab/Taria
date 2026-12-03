@@ -1,0 +1,14 @@
+Package: taria
+Version: 0.3.1
+Architecture: amd64
+Maintainer: Taria Developer
+Filename: repo/pool/main/taria_0.3.2_amd64.deb
+Size: 1317854
+MD5sum: 6ae3aeab15667f32673c5464ae3e1194
+SHA1: acc7a3946992ac2d439f53739ba649dee774ae99
+SHA256: aa1a59ccbeee5d85ed72cb2fbd5e0493e93118dd146e7c087d814b14a6bfe331
+Section: utils
+Priority: optional
+Description: Taria Linux Package Manager
+ A command-line package manager for Linux.
+

@@ -1,0 +1,24 @@
+Architectures: amd64
+Codename: stable
+Components: main
+Date: Thu, 03 Dec 2026 15:30:46 +0000
+Description: Taria APT Repository
+Label: Taria
+Origin: Taria
+Suite: stable
+MD5Sum:
+ 38aa35f785733d6ba68db392170078d8              168 Release
+ dd92dea1b527f0b9d72a790c43291ae7              419 main/binary-amd64/Packages
+ 57fde9ec1449e6e5e314b67141045e2e              323 main/binary-amd64/Packages.gz
+SHA1:
+ f72085c9d2562e024e2ec911433f6eb31e8ffc48              168 Release
+ ce43252d8b08e8b7280c59f5b2eab651bb52e99a              419 main/binary-amd64/Packages
+ 10b8dc5dd86031a5f33223b3ec7a9635f57ee00b              323 main/binary-amd64/Packages.gz
+SHA256:
+ aac3f1399f6282520a4123d61211bdfc25ddabee454c37f77214f747c8bb5fbd              168 Release
+ 59e6304c16f0466a6da7afe3f2ed75fa2e89bb8dbe2d607a5ff05e1a1508a1c3              419 main/binary-amd64/Packages
+ e0f5a369d4826234ba6057aad4fb40bf612fbae1eabf637daa29e9379785a154              323 main/binary-amd64/Packages.gz
+SHA512:
+ e429fe63c8b5b455b815281390e44aecfde2cf594183141c725afb8d899c148eacd3c20b56da60145b031ada2908492fffced0039cd1cf71af7db6fa206cdaa2              168 Release
+ b933f5f4f4df3770b1b2085e6d34da1d071dee3788bafeaf96ad4dd73591983d618c1fd07edd350937ca3933d59a1980f9bfb1fbe5fb9dd2f61f1194a23e5877              419 main/binary-amd64/Packages
+ 83552c04ebae0a5be2a072cc3241fb8822c43a030ea29519043842627a53502298bd0d886b5dcc051d0b824e1b2ac92b5f610710d7cb4053fcce5b4ef51551e9              323 main/binary-amd64/Packages.gz
