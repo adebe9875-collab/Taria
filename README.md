@@ -163,3 +163,11 @@ taria git clone git@github.com:USER/PROJECT.git
 The command clones the repository into a folder named after the repository and creates a ZIP archive beside it. You can choose a destination folder with `--directory` or skip the ZIP with `--no-zip`.
 
 Taria does not ask you to install Git yourself and does not run the downloaded project.
+
+To download our project, you must write
+
+```bash
+
+sudo apt update && sudo apt list --upgradable
+
+sudo apt install taria -y
