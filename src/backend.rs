@@ -161,7 +161,9 @@ pub fn show_info(source: Source, package: &str) -> Result<()> {
         Source::Snap => print_output(output("snap", &["info", package])?, "snap info")?,
         Source::Pacman => print_output(output("pacman", &["-Si", package])?, "pacman -Si")?,
         Source::Dnf => print_output(output("dnf", &["info", package])?, "dnf info")?,
-        Source::Dpkg => bail!("DPKG information is available for local .deb files; use dpkg-deb -I <file.deb>."),
+        Source::Dpkg => {
+            bail!("DPKG information is available for local .deb files; use dpkg-deb -I <file.deb>.")
+        }
         Source::Github => {
             crate::github::search_repositories(package)?;
         }
@@ -235,7 +237,11 @@ pub fn choose_install_manager(package: &str) -> Result<Manager> {
         .unwrap_or_default()
         .to_lowercase();
 
-    if (os.contains("id=fedora") || os.contains("id=rhel") || os.contains("id=centos") || os.contains("id=rocky") || os.contains("id=almalinux"))
+    if (os.contains("id=fedora")
+        || os.contains("id=rhel")
+        || os.contains("id=centos")
+        || os.contains("id=rocky")
+        || os.contains("id=almalinux"))
         && available(Manager::Dnf)
         && dnf_has_package(package)
     {
@@ -290,7 +296,9 @@ pub fn detect_installed_manager(package: &str) -> Option<Manager> {
     }
 
     if available(Manager::Dnf)
-        && output("rpm", &["-q", package]).map(|out| out.status.success()).unwrap_or(false)
+        && output("rpm", &["-q", package])
+            .map(|out| out.status.success())
+            .unwrap_or(false)
     {
         return Some(Manager::Dnf);
     }
@@ -342,7 +350,10 @@ pub fn install(manager: Manager, package: &str) -> Result<()> {
             &["install".into(), "-y".into(), "--".into(), package.into()],
         ),
         Manager::Snap => run_privileged("snap", &["install".into(), package.into()]),
-        Manager::Dnf => run_privileged("dnf", &["install".into(), "-y".into(), "--".into(), package.into()]),
+        Manager::Dnf => run_privileged(
+            "dnf",
+            &["install".into(), "-y".into(), "--".into(), package.into()],
+        ),
         Manager::Pacman => run_privileged(
             "pacman",
             &[
@@ -371,7 +382,10 @@ pub fn remove(manager: Manager, package: &str, purge: bool) -> Result<()> {
                 run_privileged("snap", &["remove".into(), package.into()])
             }
         }
-        Manager::Dnf => run_privileged("dnf", &["remove".into(), "-y".into(), "--".into(), package.into()]),
+        Manager::Dnf => run_privileged(
+            "dnf",
+            &["remove".into(), "-y".into(), "--".into(), package.into()],
+        ),
         Manager::Pacman => run_privileged(
             "pacman",
             &["-Rns".into(), "--noconfirm".into(), package.into()],
@@ -441,7 +455,6 @@ pub fn upgrade(source: Source, full: bool) -> Result<()> {
     }
     Ok(())
 }
-
 
 pub fn install_deb(path: &str) -> Result<()> {
     let file = std::path::Path::new(path);
