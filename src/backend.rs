@@ -444,28 +444,10 @@ pub fn upgrade(source: Source, full: bool) -> Result<()> {
 
 
 pub fn install_deb(path: &str) -> Result<()> {
-    use std::path::Path;
-
-    let file = Path::new(path)
-        .canonicalize()
-        .with_context(|| format!("could not open local package file: {path}"))?;
-    let is_deb = file
-        .extension()
-        .and_then(|ext| ext.to_str())
-        .is_some_and(|ext| ext.eq_ignore_ascii_case("deb"));
-    if !is_deb || !file.is_file() {
+    let file = std::path::Path::new(path);
+    if file.extension().and_then(|ext| ext.to_str()) != Some("deb") || !file.is_file() {
         bail!("DPKG source requires the path to an existing local .deb file");
     }
-
-    // APT handles local .deb dependencies; pass the canonical path as one
-    // argument so paths containing spaces or beginning with '-' are safe.
-    if !executable_exists("apt-get") {
-        bail!("installing a local .deb with dependency resolution requires APT (apt-get)");
-    }
-    run_privileged(
-        "apt-get",
-        &["install".into(), "-y".into(), "--".into(), file.display().to_string()],
-    )
+    run_privileged("dpkg", &["-i".into(), path.into()])
 }
-
  main is Taria v0.3.1 via rust language v1.100.0

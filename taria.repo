@@ -1,0 +1,5 @@
+[taria]
+name=Taria Package Manager
+baseurl=https://adebe9875-collab.github.io/Taria/rpm-repo/
+enabled=1
+gpgcheck=0

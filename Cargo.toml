@@ -1,7 +1,8 @@
 [package]
 name = "taria"
-version = "0.3.0"
+version = "0.3.2"
 edition = "2024"
+rust-version = "1.85"
 description = "A terminal-native, multi-source package manager for Linux"
 license = "MIT"
 repository = "https://github.com/adebe9875-collab/Taria"
@@ -18,9 +19,10 @@ serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 sha2 = "0.10"
 
-[profile.release]
-opt-level = 3
-lto = true
-codegen-units = 1
-strip = true
-panic = "abort"
+[package.metadata.generate-rpm]
+assets = [
+    { source = "target/release/taria", dest = "/usr/bin/taria", mode = "0755" },
+    { source = "man/taria.1", dest = "/usr/share/man/man1/taria.1", mode = "0644" },
+    { source = "completions/taria.bash", dest = "/usr/share/bash-completion/completions/taria", mode = "0644" },
+    { source = "LICENSE", dest = "/usr/share/licenses/taria/LICENSE", mode = "0644" },
+]
