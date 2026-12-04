@@ -164,10 +164,18 @@ The command clones the repository into a folder named after the repository and c
 
 Taria does not ask you to install Git yourself and does not run the downloaded project.
 
-To download our project, you must write
+To download our project, you must write in ubuntu/debian
 
 ```bash
 
 sudo apt update && sudo apt list --upgradable
 
 sudo apt install taria -y
+```
+To download our project, you must write in fedora/opensuse
+
+```bash
+sudo dnf update
+
+sudo curl -fsSL https://raw.githubusercontent.com/adebe9875-collab/Taria/main/taria.repo -o /etc/yum.repos.d/taria.repo
+sudo dnf install -y taria
