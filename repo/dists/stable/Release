@@ -1,24 +1,24 @@
 Architectures: amd64
 Codename: stable
 Components: main
-Date: Sun, 06 Dec 2026 11:31:05 +0000
+Date: Sun, 06 Dec 2026 11:52:15 +0000
 Description: Taria APT Repository
 Label: Taria
 Origin: Taria
 Suite: stable
 MD5Sum:
- d961631e3d96df18619888a161dfa2e1              168 Release
- ca5f497819d42712db5d5a992c888acb              414 main/binary-amd64/Packages
- 2367c95587d8d252da467bda3209cd4e              320 main/binary-amd64/Packages.gz
+ 586d925ff1e162d47ead18d8e4b414ab              168 Release
+ d1321809440e770c03eeeaac33bb634e              414 main/binary-amd64/Packages
+ ae5f1a628cff18e1ab6092e2cdff3d5f              320 main/binary-amd64/Packages.gz
 SHA1:
- ef776e270c4629cfb9eb4734184ab1c4559c459f              168 Release
- a82191ae5aaaa2fe9f7570623bde5f36980c8f50              414 main/binary-amd64/Packages
- 3f6c97ee370b39346eef082ebeaf3c6355085e00              320 main/binary-amd64/Packages.gz
+ e301fb8a36fb8d492658c0afd374ef37a22f9dae              168 Release
+ 35b89b0d3da6969a3c4933102050084b2320b371              414 main/binary-amd64/Packages
+ e88b8cef39c70c401cd04d2fd00912f65a476b86              320 main/binary-amd64/Packages.gz
 SHA256:
- 16ab0dd32b1210e149630d834899fa62c499d3ba87a1ae2812ac16c2674b0389              168 Release
- 8c42da22ea5b29b09f6ae1ddfcd53c188d3d58523a43256f1691db96601dce0c              414 main/binary-amd64/Packages
- 7a9032e19126f2fdcb175fab49c9a2c99a1bcbae4f48482e815672e32a543a37              320 main/binary-amd64/Packages.gz
+ 0cd1aff7d2f6b1cad23793448fd6c297915f80d8fa3a717874c5e028ecb30e99              168 Release
+ 737e19f0e134d0183eb863a920fe4053dc3af2474a4483a912b7d005d21ba933              414 main/binary-amd64/Packages
+ 6005cc65b09fb9b9380c374f405b618d32e259e2237ccded06e7ae7fd3a62cc6              320 main/binary-amd64/Packages.gz
 SHA512:
- df4cffe3bba2f4360951dbb4c9dbd0736b447dec005c645a08b26956475c15cbfe3dd35b385256682c594763705dd83a7d80264cd25a947f148479b9b51bbfe1              168 Release
- aad97d098f559e795bcc18137c7b5f7ca31f98df41dea27458407faf4374fe9fe07033ce4df0a817a63d99d7ccfff8d005699b3e4e9a31d77387d62630e6d654              414 main/binary-amd64/Packages
- 5dfcdfbf52e6a376fa6513516abc139fa0681a18018b38ed750508f80692be46b91bab7dcc17aa59c28fa616ac19b5d90a48f99b2a7b5f73a4e3a4cba937cdab              320 main/binary-amd64/Packages.gz
+ 6b7aaf8c350031861a13da2a2b233ca626408033fcd4b5e8999860a018fab36ccfe0652a8227fe4debc0ddba7a202c56cd66effbd516ae5244f891fae7f07357              168 Release
+ 507d90e418fc33f0b3cb119c864c8ddb1fd67a887a63432b956e79551a8405436637e6c08a46dcc9319b0f90403302bf65b71478285bc57349643dcd6246a0d8              414 main/binary-amd64/Packages
+ 119cbb3dffb81ee835113f25d05a380925b3fdaada3dcb9a4e43744de6dee2996809b2a8c8ef9e4699adee36a3beef0120f2d55294432fcac8d124e53d8a0ae6              320 main/binary-amd64/Packages.gz
