@@ -2,11 +2,11 @@ Package: taria
 Version: 0.3.1
 Architecture: amd64
 Maintainer: Taria Developer
-Filename: pool/main/taria_0.3.1_amd64.deb
-Size: 1318026
-MD5sum: 26cf3b5f8fa6ef78954026f3fcd3f71b
-SHA1: f825ed6fca075b63e01b5b70537d44639db04d6c
-SHA256: daafffc1ae0ae1dc356eff485ab7c9eef36798cc97c7c198ccefb3e01dc1cbc6
+Filename: pool/main/taria_0.3.2_amd64.deb
+Size: 1317854
+MD5sum: 6ae3aeab15667f32673c5464ae3e1194
+SHA1: acc7a3946992ac2d439f53739ba649dee774ae99
+SHA256: aa1a59ccbeee5d85ed72cb2fbd5e0493e93118dd146e7c087d814b14a6bfe331
 Section: utils
 Priority: optional
 Description: Taria Linux Package Manager
