@@ -457,9 +457,25 @@ pub fn upgrade(source: Source, full: bool) -> Result<()> {
 }
 
 pub fn install_deb(path: &str) -> Result<()> {
-    let file = std::path::Path::new(path);
+    use std::path::Path;
+
+    let file = Path::new(path);
     if file.extension().and_then(|ext| ext.to_str()) != Some("deb") || !file.is_file() {
         bail!("DPKG source requires the path to an existing local .deb file");
     }
-    run_privileged("dpkg", &["-i".into(), path.into()])
+
+    // Resolve relative paths before invoking the privileged package manager.
+    // Pass the path as one argument so spaces and shell metacharacters are safe.
+    let canonical = file
+        .canonicalize()
+        .context("could not resolve the local .deb file path")?;
+    run_privileged(
+        "apt-get",
+        &[
+            "install".into(),
+            "-y".into(),
+            "--".into(),
+            canonical.to_string_lossy().into_owned(),
+        ],
+    )
 }
