@@ -31,6 +31,8 @@ struct Issue {
 fn client() -> Result<Client> {
     Client::builder()
         .user_agent(concat!("Taria/", env!("CARGO_PKG_VERSION")))
+        .connect_timeout(std::time::Duration::from_secs(10))
+        .timeout(std::time::Duration::from_secs(30))
         .build()
         .context("could not create GitHub HTTP client")
 }
