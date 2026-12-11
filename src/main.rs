@@ -154,14 +154,8 @@ fn run() -> Result<()> {
         Commands::Upgrade { source, full } => backend::upgrade(source, full),
         Commands::Doctor => doctor(),
         Commands::Report { message } => github::search_issues(GITHUB_REPOSITORY, &message),
-        Commands::Git {
-            command:
-                GitCommands::Clone {
-                    repository,
-                    directory,
-                    no_zip,
-                },
-        } => git_clone(&repository, directory.as_deref(), no_zip),
+        Commands::Git { command: GitCommands::Clone { repository, directory, no_zip } } =>
+            git_clone(&repository, directory.as_deref(), no_zip),
         Commands::SelfUpdate { check } => updater::self_update(GITHUB_REPOSITORY, check),
     }
 }
@@ -192,12 +186,7 @@ fn search(query: &str, source: Source) -> Result<()> {
         )?;
     }
     if matches!(source, Source::All | Source::Dnf) && backend::available(backend::Manager::Dnf) {
-        collect_search(
-            &mut found,
-            "DNF",
-            backend::search(backend::Manager::Dnf, query),
-            strict,
-        )?;
+        collect_search(&mut found, "DNF", backend::search(backend::Manager::Dnf, query), strict)?;
     }
 
     if matches!(source, Source::All | Source::Pacman)
@@ -266,9 +255,7 @@ fn install(package: &str, source: Option<Source>) -> Result<()> {
         Source::Dnf => backend::install(backend::Manager::Dnf, package),
         Source::Dpkg => unreachable!("DPKG installation is handled as a file path above"),
         Source::Github => {
-            println!(
-                "GitHub source selected. Search results are discovery only; choose a repository URL and clone it with:"
-            );
+            println!("GitHub source selected. Search results are discovery only; choose a repository URL and clone it with:");
             github::search_repositories(package)?;
             println!("Then run: taria git clone <HTTPS-or-SSH-repository-url>");
             Ok(())
@@ -284,9 +271,7 @@ fn remove(package: &str, source: Option<Source>, purge: bool) -> Result<()> {
         Some(Source::Snap) => backend::Manager::Snap,
         Some(Source::Pacman) => backend::Manager::Pacman,
         Some(Source::Dnf) => backend::Manager::Dnf,
-        Some(Source::Dpkg) => bail!(
-            "DPKG removal requires a local package name; use --source apt for managed removal."
-        ),
+        Some(Source::Dpkg) => bail!("DPKG removal requires a local package name; use --source apt for managed removal."),
         Some(Source::Github) => bail!("GitHub source is not a system package manager."),
         Some(Source::All) | None => backend::detect_installed_manager(package).context(
             "package is not installed by a supported manager; use --source to select one",
@@ -336,6 +321,7 @@ fn doctor() -> Result<()> {
     Ok(())
 }
 
+
 #[cfg(test)]
 mod tests {
     use super::validate_package_name;
@@ -356,6 +342,7 @@ mod tests {
     }
 }
 
+
 fn prompt_install_source(package: &str) -> Result<Source> {
     use std::io::{self, Write};
     println!("Choose a download source for '{package}':");
@@ -366,13 +353,9 @@ fn prompt_install_source(package: &str) -> Result<Source> {
     println!("  5) DPKG (local .deb file only)");
     println!("  6) DNF (Fedora / RPM)");
     print!("Select [1-6]: ");
-    io::stdout()
-        .flush()
-        .context("could not write source menu")?;
+    io::stdout().flush().context("could not write source menu")?;
     let mut choice = String::new();
-    io::stdin()
-        .read_line(&mut choice)
-        .context("could not read source choice")?;
+    io::stdin().read_line(&mut choice).context("could not read source choice")?;
     match choice.trim() {
         "1" => Ok(Source::Snap),
         "2" => Ok(Source::Github),
@@ -383,6 +366,7 @@ fn prompt_install_source(package: &str) -> Result<Source> {
         _ => bail!("invalid source selection; no download was started"),
     }
 }
+
 
 fn command_exists(name: &str) -> bool {
     std::env::var_os("PATH")
@@ -397,22 +381,13 @@ fn run_with_admin(program: &str, args: &[&str]) -> Result<()> {
     let is_root = false;
 
     let status = if is_root {
-        std::process::Command::new(program)
-            .args(args)
-            .status()
+        std::process::Command::new(program).args(args).status()
             .with_context(|| format!("could not start {program}"))?
     } else {
-        let admin = if command_exists("doas") {
-            "doas"
-        } else if command_exists("sudo") {
-            "sudo"
-        } else {
-            bail!("install sudo or doas to let Taria install missing dependencies")
-        };
-        std::process::Command::new(admin)
-            .arg(program)
-            .args(args)
-            .status()
+        let admin = if command_exists("doas") { "doas" }
+            else if command_exists("sudo") { "sudo" }
+            else { bail!("install sudo or doas to let Taria install missing dependencies") };
+        std::process::Command::new(admin).arg(program).args(args).status()
             .with_context(|| format!("could not start {admin}"))?
     };
     if !status.success() {
@@ -445,9 +420,7 @@ fn ensure_command(name: &str) -> Result<()> {
         _ => bail!("Taria does not know how to install the missing dependency: {name}"),
     };
 
-    let manager = managers
-        .iter()
-        .find(|(program, _)| command_exists(program))
+    let manager = managers.iter().find(|(program, _)| command_exists(program))
         .ok_or_else(|| anyhow::anyhow!("no supported package manager found to install {name}"))?;
     if manager.0 == "apt-get" {
         run_with_admin("apt-get", &["update"])?;
@@ -463,9 +436,7 @@ fn ensure_command(name: &str) -> Result<()> {
 fn git_clone(repository: &str, directory: Option<&str>, no_zip: bool) -> Result<()> {
     use std::path::{Path, PathBuf};
     if repository.trim().is_empty()
-        || repository
-            .chars()
-            .any(|c| c.is_control() || c.is_whitespace())
+        || repository.chars().any(|c| c.is_control() || c.is_whitespace())
         || !(repository.starts_with("https://")
             || repository.starts_with("ssh://")
             || repository.starts_with("git@"))
@@ -479,9 +450,7 @@ fn git_clone(repository: &str, directory: Option<&str>, no_zip: bool) -> Result<
         .next()
         .unwrap_or("repository")
         .trim_end_matches(".git");
-    let target = directory
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from(default_name));
+    let target = directory.map(PathBuf::from).unwrap_or_else(|| PathBuf::from(default_name));
     if target.exists() {
         bail!("destination already exists: {}", target.display());
     }
@@ -508,15 +477,9 @@ fn git_clone(repository: &str, directory: Option<&str>, no_zip: bool) -> Result<
     if !no_zip {
         let script = "import pathlib,sys,zipfile\nroot=pathlib.Path(sys.argv[1]).resolve()\nout=pathlib.Path(sys.argv[2]).resolve()\nwith zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:\n  for p in root.rglob('*'):\n    if p.is_file() and '.git' not in p.parts:\n      z.write(p,p.relative_to(root.parent))\n";
         let status = std::process::Command::new("python3")
-            .arg("-c")
-            .arg(script)
-            .arg(&target)
-            .arg(&archive)
-            .status()
-            .context("Python 3 is required to create the ZIP archive")?;
-        if !status.success() {
-            bail!("clone succeeded, but ZIP creation failed");
-        }
+            .arg("-c").arg(script).arg(&target).arg(&archive)
+            .status().context("Python 3 is required to create the ZIP archive")?;
+        if !status.success() { bail!("clone succeeded, but ZIP creation failed"); }
         println!("ZIP archive created: {}", archive.display());
     }
     println!("Repository cloned successfully: {}", target.display());
