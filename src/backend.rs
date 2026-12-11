@@ -450,4 +450,4 @@ pub fn install_deb(path: &str) -> Result<()> {
     }
     run_privileged("dpkg", &["-i".into(), path.into()])
 }
- main is Taria v0.3.1 via rust language v1.100.0
+ main is Taria v0.3.2 via rust language v1.100.0
