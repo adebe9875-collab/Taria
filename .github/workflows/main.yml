@@ -22,7 +22,7 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
 
       - name: Build Windows binary
-        run: cargo build --release --locked
+        run: cargo build --release
 
       - name: Prepare Windows exe
         shell: pwsh
