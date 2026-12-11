@@ -1,0 +1,45 @@
+name: Build Windows Only
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build Windows binary
+        run: cargo build --release --locked
+
+      - name: Prepare Windows exe
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $exe = Get-ChildItem target\release\*.exe | Select-Object -First 1
+          Copy-Item $exe.FullName "dist\$($exe.Name)"
+          (Get-FileHash "dist\$($exe.Name)" -Algorithm SHA256).Hash.ToLower() | Out-File -Encoding ascii "dist\$($exe.Name).sha256"
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-exe
+          path: dist/*
+
+      - name: Publish to Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
